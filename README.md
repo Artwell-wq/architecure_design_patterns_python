@@ -28,7 +28,7 @@ graph TB
         getAct[GET activities]
         postAct[POST activities]
         postLog[POST log]
-        undo[POST undo]
+        undo[POST log undo]
         getNotes[GET notices]
         getCal[GET calories]
         postUser[POST user]
@@ -46,27 +46,28 @@ graph TB
     postUser ~~~ stats
     stats ~~~ targets
 
+    timing[Copied timing block in every route]
+    Handlers -->|each route repeats| timing
+    timing -->|updates| requests[REQUESTS in memory]
+
     getAct -->|reads| a1[activities.json]
-    postAct -->|writes| a2[activities.json]
-    postLog -->|reads| a3[activities.json]
-    postLog -->|writes| logs1[logs.json]
-    postLog -->|writes| notes1[notices.json]
-    undo -->|writes| logs2[logs.json]
+    postAct -->|reads and writes| a2[activities.json]
+    postLog -->|reads catalog, again for each log| a3[activities.json]
+    postLog -->|reads and writes| logs1[logs.json]
+    postLog -->|reads and writes both notices| notes1[notices.json]
+    undo -->|reads and writes, removes last| logs2[logs.json]
     getNotes -->|reads| notes2[notices.json]
     getCal -->|reads| logs3[logs.json]
-    getCal -->|reads| a4[activities.json]
-    postUser -->|writes| user1[user.json]
-    stats -->|reads| requests[REQUESTS]
+    getCal -->|reads for each log| a4[activities.json]
+    postUser -->|writes, replaces| user1[user.json]
+    stats -->|reads| requests
     targets -->|reads| user2[user.json]
     targets -->|reads| logs4[logs.json]
-    targets -->|reads| a5[activities.json]
-    targets --> bands[LIFESTYLE_ACTIVITY]
-    bands --> names[ACTIVITY_FOR_API]
-    names -->|calls| macros[Macros API]
-    Handlers -->|each call updates| requests
-```
-
-## What it does
+    targets -->|reads for each log| a5[activities.json]
+    targets -->|weekly total compared with| bands[LIFESTYLE_ACTIVITY]
+    bands -->|level mapped by| names[ACTIVITY_FOR_API]
+    names -->|HTTPS call| macros[Macros API]
+```## What it does
 
 Ten activities in `data/activities.json` each have calories burned per 60 minutes. A logged session stores the activity name, the minutes, and the time in `data/logs.json`. Burned calories are `round(calories_per_60_min * minutes / 60)` and are calculated when needed, not stored on the log.
 
