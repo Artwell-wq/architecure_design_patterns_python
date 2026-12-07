@@ -67,7 +67,10 @@ graph TB
     targets -->|weekly total compared with| bands[LIFESTYLE_ACTIVITY]
     bands -->|level mapped by| names[ACTIVITY_FOR_API]
     names -->|HTTPS call| macros[Macros API]
-```## What it does
+
+```
+
+## What it does
 
 Ten activities in `data/activities.json` each have calories burned per 60 minutes. A logged session stores the activity name, the minutes, and the time in `data/logs.json`. Burned calories are `round(calories_per_60_min * minutes / 60)` and are calculated when needed, not stored on the log.
 
