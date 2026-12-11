@@ -36,7 +36,8 @@ graph TB
         targets[GET targets]
     end
 
-    client --> Handlers
+    client --> deco["decorators/request_log.py"]
+    deco -->|calls the route| Handlers
     getAct ~~~ postAct
     postAct ~~~ postLog
     postLog ~~~ undo
@@ -46,9 +47,7 @@ graph TB
     postUser ~~~ stats
     stats ~~~ targets
 
-    timing[Copied timing block in every route]
-    Handlers -->|each route repeats| timing
-    timing -->|updates| requests[REQUESTS in memory]
+    deco -->|counts and times every request| reqs["Requests singleton in singleton/requests.py"]
 
     getAct -->|reads| a1[activities.json]
     postAct -->|reads and writes| a2[activities.json]
@@ -60,7 +59,7 @@ graph TB
     getCal -->|reads| logs3[logs.json]
     getCal -->|reads for each log| a4[activities.json]
     postUser -->|writes, replaces| user1[user.json]
-    stats -->|reads| requests
+    stats -->|reads with get_instance| reqs
     targets -->|reads| user2[user.json]
     targets -->|reads| logs4[logs.json]
     targets -->|reads for each log| a5[activities.json]
