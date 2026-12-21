@@ -7,6 +7,9 @@ CAL_PER_HOUR = "calories_per_60_min"
 MIN_CAL_PER_WEEK = "min_calories_per_week"
 MAX_CAL_PER_WEEK = "max_calories_per_week"
 
+# Date format for logged_at and the calories window.
+TIME_FORMAT = "%Y-%m-%dT%H:%M:%S"
+
 # Weekly calories that trigger a weekly_goal_reached notice.
 WEEKLY_GOAL = 500
 

@@ -48,25 +48,31 @@ graph TB
     stats ~~~ targets
 
     deco -->|counts and times every request| reqs["Requests singleton in singleton/requests.py"]
+    stats -->|reads with get_instance| reqs
+
+    Handlers -->|create requests, records and responses| factory["factories/records.py"]
+    getCal -->|director runs the steps| builder["CaloriesResponseBuilder in builders/calories_response.py"]
+    builder -->|each log line from create_calories_log| factory
+    factory -->|builds| data["models/data.py"]
+    builder -->|returns CaloriesResponse| data
+    data -->|uses| enums["models/enums.py"]
 
     getAct -->|reads| a1[activities.json]
     postAct -->|reads and writes| a2[activities.json]
-    postLog -->|reads catalog, again for each log| a3[activities.json]
+    postLog -->|reads catalog once| a3[activities.json]
     postLog -->|reads and writes| logs1[logs.json]
     postLog -->|reads and writes both notices| notes1[notices.json]
     undo -->|reads and writes, removes last| logs2[logs.json]
     getNotes -->|reads| notes2[notices.json]
     getCal -->|reads| logs3[logs.json]
-    getCal -->|reads for each log| a4[activities.json]
+    getCal -->|reads catalog once| a4[activities.json]
     postUser -->|writes, replaces| user1[user.json]
-    stats -->|reads with get_instance| reqs
     targets -->|reads| user2[user.json]
     targets -->|reads| logs4[logs.json]
-    targets -->|reads for each log| a5[activities.json]
-    targets -->|weekly total compared with| bands[LIFESTYLE_ACTIVITY]
-    bands -->|level mapped by| names[ACTIVITY_FOR_API]
+    targets -->|reads catalog once| a5[activities.json]
+    targets -->|weekly total compared with| bands["LIFESTYLE_ACTIVITY in models/const.py"]
+    bands -->|level mapped by| names["ACTIVITY_FOR_API in models/const.py"]
     names -->|HTTPS call| macros[Macros API]
-
 ```
 
 ## What it does
@@ -75,7 +81,7 @@ Ten activities in `data/activities.json` each have calories burned per 60 minute
 
 `data/user.json` holds one profile: age, gender, weight, height, and a goal of `lose`, `maintain`, or `gain`. Saving again replaces that profile.
 
-`GET /targets` sums the calories burned in the requested period and scales that total to a week (a day is multiplied by 7, a month by 7/30). It compares the weekly total with `LIFESTYLE_ACTIVITY` in `app.py` and picks the highest lifestyle whose minimum the user has reached. That level is sent to the public macros calculator, which returns daily calories, protein, carbohydrates, and fat.
+`GET /targets` sums the calories burned in the requested period and scales that total to a week (a day is multiplied by 7, a month by 7/30). It compares the weekly total with `LIFESTYLE_ACTIVITY` in `models/const.py` and picks the highest lifestyle whose minimum the user has reached. That level is sent to the public macros calculator, which returns daily calories, protein, carbohydrates, and fat.
 
 | Lifestyle in this app | Value sent to the calculator |
 |---|---|
